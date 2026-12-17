@@ -1,19 +1,41 @@
 
 import subprocess
 import sys
+import logging
+import os
 
-print("\n===== AUTOMATED BACKUP PIPELINE =====")
+# Create Logs folder if it doesn't exist
+os.makedirs("Logs", exist_ok=True)
+
+# Configure logging
+logging.basicConfig(
+    filename="Logs/pipeline.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+logging.info("Backup pipeline started")
 
 try:
-    # Step 1: Create backup
-    print("\nStep 1: Starting Backup...")
-    subprocess.run([sys.executable, "backup.py"], check=True)
+    print("Starting Backup Pipeline...")
 
-    # Step 2: Cleanup old backups
-    print("\nStep 2: Starting Cleanup...")
-    subprocess.run([sys.executable, "cleanup.py"], check=True)
+    logging.info("Starting backup")
+    subprocess.run(
+        [sys.executable, "backup.py"],
+        check=True
+    )
+    logging.info("Backup completed")
 
-    print("\n===== PIPELINE COMPLETED SUCCESSFULLY =====")
+    logging.info("Starting cleanup")
+    subprocess.run(
+        [sys.executable, "cleanup.py"],
+        check=True
+    )
+    logging.info("Cleanup completed")
 
-except subprocess.CalledProcessError:
-    print("\nPipeline failed! Please check the error.")
+    print("Pipeline completed successfully!")
+    logging.info("Pipeline completed successfully")
+
+except subprocess.CalledProcessError as error:
+    print("Pipeline failed!")
+    logging.exception("Pipeline failed: %s", error)
